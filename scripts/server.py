@@ -22,6 +22,35 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
+    def _method_not_allowed(self):
+        self.send_response(405)
+        self.send_header("Allow", "POST")
+        self.end_headers()
+
+    def do_GET(self):
+        if self.path == "/send":
+            self._method_not_allowed()
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        if self.path == "/send":
+            self._method_not_allowed()
+            return
+        super().do_HEAD()
+
+    def do_PUT(self):
+        if self.path == "/send":
+            self._method_not_allowed()
+            return
+        self.send_error(501)
+
+    def do_DELETE(self):
+        if self.path == "/send":
+            self._method_not_allowed()
+            return
+        self.send_error(501)
+
     def do_POST(self):
         if self.path != "/send":
             self.send_error(404)
