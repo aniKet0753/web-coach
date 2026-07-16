@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web-coach — Lesson 1: Active Recall</title>
+<style>
+  :root{
+    --paper:#fafbfc; --ink:#1b2a41; --ink-soft:#5a6b82; --line:#cfdae4;
+    --card:#ffffff; --accent:#2f6fed; --ok:#2e7d4f; --miss:#d6453d; --hilite:#fff3b8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#0f1620; --ink:#e7eef7; --ink-soft:#9fb0c4; --line:#26313f;
+           --card:#161f2b; --hilite:#3a3418; }
+  }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--paper);
+        font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap{ max-width:760px; margin:0 auto; padding:24px 18px 140px; }
+  h1{ font-size:1.5rem; margin:.2em 0 .1em }
+  h2{ font-size:1.15rem; margin:1.4em 0 .4em }
+  .sub{ color:var(--ink-soft); margin:0 0 1.2em }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:10px;
+         padding:16px 18px; margin:14px 0; }
+  .q{ margin:10px 0 }
+  .q p{ margin:.2em 0 .5em; font-weight:600 }
+  label.opt{ display:block; padding:7px 10px; border:1px solid var(--line);
+             border-radius:7px; margin:5px 0; cursor:pointer; }
+  label.opt:hover{ border-color:var(--accent) }
+  .opt.correct{ background:color-mix(in srgb, var(--ok) 14%, transparent); border-color:var(--ok) }
+  .opt.wrong{ background:color-mix(in srgb, var(--miss) 14%, transparent); border-color:var(--miss) }
+  textarea{ width:100%; min-height:70px; padding:9px; border:1px solid var(--line);
+            border-radius:7px; background:var(--paper); color:var(--ink); font:inherit; resize:vertical }
+  .btn{ background:var(--accent); color:#fff; border:0; border-radius:8px;
+        padding:11px 20px; font-size:1rem; cursor:pointer }
+  .btn:disabled{ opacity:.5; cursor:default }
+  .note{ color:var(--ink-soft); font-size:.9rem }
+  mark{ background:var(--hilite); color:inherit; padding:0 3px; border-radius:3px }
+
+  /* chat panel */
+  #chat{ position:fixed; right:16px; bottom:16px; width:320px; max-width:92vw;
+         background:var(--card); border:1px solid var(--line); border-radius:12px;
+         box-shadow:0 8px 30px rgba(0,0,0,.18); display:flex; flex-direction:column;
+         max-height:60vh; }
+  #chat h3{ margin:0; padding:10px 14px; font-size:.95rem; border-bottom:1px solid var(--line) }
+  #log{ flex:1; overflow:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px }
+  .msg{ max-width:85%; padding:7px 10px; border-radius:10px; font-size:.9rem; white-space:pre-wrap }
+  .msg.user{ align-self:flex-end; background:var(--accent); color:#fff }
+  .msg.coach{ align-self:flex-start; background:var(--paper); border:1px solid var(--line) }
+  #chatin{ display:flex; gap:6px; padding:8px; border-top:1px solid var(--line) }
+  #chatin textarea{ min-height:38px; max-height:120px }
+  #chatin button{ align-self:flex-end }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lesson 1 — Active Recall</h1>
+  <p class="sub">Read the two cards, answer the quiz, write your reasoning, then hit
+     <b>DONE</b>. Your coach grades everything and prepares the next lesson.</p>
+
+  <!-- Optional NotebookLM primer video — auto-reveals if the mp4 exists -->
+  <div class="card" id="vidcard" style="display:none">
+    <video controls preload="metadata" crossorigin="anonymous"
+           style="width:100%;max-width:420px" src="videos/lesson-01-brief.mp4">
+      <track default kind="captions" srclang="en" label="English"
+             src="videos/lesson-01-brief.vtt">
+    </video>
+  </div>
+
+  <h2>Concepts</h2>
+  <div class="card">
+    <b>Active recall</b> — retrieving an answer from memory (a self-test) rather than
+    re-reading it. The effort of retrieval is what strengthens the memory. Re-reading
+    <mark>feels</mark> productive but barely moves retention.
+  </div>
+  <div class="card">
+    <b>Spaced repetition</b> — revisiting material at increasing intervals, timed to
+    just before you'd forget. Combining spacing with active recall beats massed
+    re-reading ("cramming") for long-term retention.
+  </div>
+
+  <h2>Quick check</h2>
+  <div class="card" id="quiz">
+    <div class="q" data-correct="b">
+      <p>1. Which activity builds durable memory best?</p>
+      <label class="opt"><input type="radio" name="q1" value="a"> Highlighting the text again</label>
+      <label class="opt"><input type="radio" name="q1" value="b"> Closing the book and writing what you remember</label>
+      <label class="opt"><input type="radio" name="q1" value="c"> Re-reading the chapter twice</label>
+    </div>
+    <div class="q" data-correct="c">
+      <p>2. Spaced repetition schedules reviews…</p>
+      <label class="opt"><input type="radio" name="q2" value="a"> All on the night before the exam</label>
+      <label class="opt"><input type="radio" name="q2" value="b"> At fixed daily intervals forever</label>
+      <label class="opt"><input type="radio" name="q2" value="c"> At growing intervals, just before you'd forget</label>
+    </div>
+    <div class="q" data-correct="a">
+      <p>3. Re-reading tends to fail because it…</p>
+      <label class="opt"><input type="radio" name="q3" value="a"> Feels easy, so it inflates confidence without retrieval</label>
+      <label class="opt"><input type="radio" name="q3" value="b"> Takes too little time</label>
+      <label class="opt"><input type="radio" name="q3" value="c"> Is impossible without a teacher</label>
+    </div>
+    <p class="note" id="score"></p>
+  </div>
+
+  <h2>Reasoning</h2>
+  <div class="card">
+    <p class="q">Describe one thing you currently study by <b>re-reading</b>, and how
+       you'd convert it into an active-recall drill.</p>
+    <textarea id="reason"></textarea>
+  </div>
+
+  <p><button class="btn" id="done">DONE — send to coach</button>
+     <span class="note" id="donenote"></span></p>
+</div>
+
+<!-- chat panel -->
+<div id="chat">
+  <h3>Coach chat</h3>
+  <div id="log"></div>
+  <div id="chatin">
+    <textarea id="chatbox" placeholder="Ask a doubt… (Enter to send)"></textarea>
+    <button class="btn" id="chatsend">Send</button>
+  </div>
+</div>
+
+<script>
+// 1. /send helper — the whole bridge to the coach
+async function post(text, tag){
+  await fetch('/send', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ text, tag })
+  });
+}
+
+// Reveal the primer video only if it was generated
+fetch('videos/lesson-01-brief.mp4', {method:'HEAD'})
+  .then(r => { if (r.ok) document.getElementById('vidcard').style.display=''; })
+  .catch(()=>{});
+
+// 2. Local self-grading — answers stay in the DOM until DONE
+function gradeQuiz(){
+  let correct = 0, total = 0, lines = [];
+  document.querySelectorAll('#quiz .q').forEach((q, i) => {
+    total++;
+    const want = q.dataset.correct;
+    const picked = q.querySelector('input:checked');
+    const got = picked ? picked.value : null;
+    const ok = got === want;
+    if (ok) correct++;
+    q.querySelectorAll('.opt').forEach(o => o.classList.remove('correct','wrong'));
+    if (picked){
+      const lab = picked.closest('.opt');
+      lab.classList.add(ok ? 'correct' : 'wrong');
+      if (!ok){
+        q.querySelector('input[value="'+want+'"]').closest('.opt').classList.add('correct');
+      }
+    }
+    lines.push('Q'+(i+1)+': picked '+(got||'—')+', correct '+want+' → '+(ok?'RIGHT':'WRONG'));
+  });
+  document.getElementById('score').textContent = 'Score: '+correct+'/'+total;
+  return { correct, total, lines };
+}
+
+// 3. DONE — bundle every answer into ONE structured message with tasks for the coach
+document.getElementById('done').onclick = () => {
+  const g = gradeQuiz();
+  const reason = document.getElementById('reason').value.trim() || '(left blank)';
+  const payload =
+    'SESSION DONE — Lesson 1: Active Recall\n\n' +
+    'Quiz ('+g.correct+'/'+g.total+'):\n  ' + g.lines.join('\n  ') + '\n\n' +
+    'Reasoning answer:\n  ' + reason + '\n\n' +
+    'TASKS FOR COACH:\n' +
+    '  1. Grade the quiz and coach any wrong answers.\n' +
+    '  2. Give feedback on the reasoning answer.\n' +
+    '  3. Record my results and progress in my notes.\n' +
+    '  4. Generate Lesson 2 and reply with its URL.';
+  post(payload, 'session-done');
+  const b = document.getElementById('done');
+  b.disabled = true;
+  document.getElementById('donenote').textContent = ' sent — check the coach chat.';
+};
+
+// 4. Chat panel — free-flow doubts + poll chat.jsonl every 3s
+const log = document.getElementById('log');
+let lastCount = -1;
+function render(msgs){
+  log.innerHTML = '';
+  msgs.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + (m.role === 'coach' ? 'coach' : 'user');
+    d.textContent = m.text;
+    log.appendChild(d);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+async function pollChat(){
+  try{
+    const res = await fetch('/chat.jsonl', {cache:'no-store'});
+    if(!res.ok) return;
+    const lines = (await res.text()).trim().split('\n').filter(Boolean);
+    if(lines.length === lastCount) return;
+    lastCount = lines.length;
+    render(lines.map(JSON.parse));
+  }catch(e){/* server not up yet */}
+}
+setInterval(pollChat, 3000);
+pollChat();
+
+function sendChat(){
+  const t = document.getElementById('chatbox');
+  const v = t.value.trim();
+  if(!v) return;
+  post(v, 'chat');
+  t.value = '';
+}
+document.getElementById('chatsend').onclick = sendChat;
+document.getElementById('chatbox').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+</script>
+</body>
+</html>

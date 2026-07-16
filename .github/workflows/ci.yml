@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Scripts compile (stdlib only)
+        run: python3 -m py_compile scripts/server.py scripts/say.py
+
+      - name: Example page parses
+        run: |
+          python3 - <<'PY'
+          import html.parser
+          html.parser.HTMLParser().feed(open("examples/lesson-template.html").read())
+          print("example HTML parses OK")
+          PY
+
+      - name: Smoke test the bridge (serve, GET, POST)
+        run: |
+          python3 scripts/server.py --dir examples --port 8765 &
+          SRV=$!
+          sleep 1
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/lesson-template.html)
+          test "$code" = "200" || { echo "GET page failed: $code"; kill $SRV; exit 1; }
+          code=$(curl -s -X POST -H "Content-Type: application/json" \
+            -d '{"text":"ci ping","tag":"chat"}' \
+            -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/send)
+          test "$code" = "204" || { echo "POST /send failed: $code"; kill $SRV; exit 1; }
+          python3 scripts/say.py examples/chat.jsonl "ci reply"
+          grep -q '"role": "coach"' examples/chat.jsonl || { echo "say.py did not append"; kill $SRV; exit 1; }
+          kill $SRV
+          echo "bridge smoke test OK"

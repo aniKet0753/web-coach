@@ -1,0 +1,21 @@
+# web-coach runtime state — the append-only conversation log is per-session
+chat.jsonl
+**/chat.jsonl
+
+# NotebookLM primer videos + generated captions (large, per-project)
+**/videos/
+*.mp4
+*.vtt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
