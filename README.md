@@ -19,6 +19,22 @@ browser page ◀─poll /chat.jsonl (3s)─┘                 ▲ │
    AI coach ◀── file watcher wakes on new "user" line ───┘
 ```
 
+## The lesson page
+
+![web-coach example lesson page](docs/assets/lesson-template.png)
+
+*The bundled [`examples/lesson-template.html`](examples/lesson-template.html) — a self-contained active-recall lesson, rendered in the browser.*
+
+Every lesson page is a single static HTML file with five parts, all visible above:
+
+- **Concepts** — short teaching cards (here: *active recall* and *spaced repetition*) with key phrases highlighted, so the material is on-screen while you answer.
+- **Quick check** — a multiple-choice quiz graded the instant you hit DONE.
+- **Reasoning** — a free-text box for an open answer the coach reads and critiques.
+- **DONE — send to coach** — one button that bundles every answer (radios + reasoning) into a single structured message and POSTs it to the local server.
+- **Coach chat** — a fixed panel (bottom-right) that polls `chat.jsonl` every 3s; the coach's grade and corrections land here, and you can type free-flow doubts back into the same thread.
+
+Your coach generates a fresh page like this each session, tailored to what you just got wrong.
+
 ---
 
 ## Why
@@ -78,7 +94,8 @@ web-coach/
 │   ├── architecture.md          # how the pieces fit
 │   ├── page-contract.md         # what a lesson page must implement
 │   ├── notebooklm-primer.md     # optional per-topic primer video
-│   └── privacy-and-compliance.md# data flow, network, third-party services
+│   ├── privacy-and-compliance.md# data flow, network, third-party services
+│   └── assets/                  # README screenshots
 └── .github/                     # issue/PR templates, CI
 ```
 
