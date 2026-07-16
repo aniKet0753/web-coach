@@ -1,5 +1,11 @@
 # web-coach
 
+[![CI](https://github.com/saurabhrkp-fiftyfive/web-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/saurabhrkp-fiftyfive/web-coach/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](#quick-start)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **A tiny two-way bridge between an interactive HTML learning page and an AI coach (Claude, or any agent that can read/write files and run a shell).**
 
 You study on a local web page — answer quiz questions, fill worksheets, type free-flow doubts — and click **DONE**. The page posts your answers to a small local server. Your AI coach picks them up, grades your work, replies into the page's chat panel, and renders the *next* lesson page. Pairs naturally with [NotebookLM](https://notebooklm.google.com/) as a source-grounded side helper (auto-generated 60-second topic primers).
